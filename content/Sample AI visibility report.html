@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rufus AI Visibility Report — ASICS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --ink: #111108;
+    --ink-2: #3D3D34;
+    --ink-3: #7A7A6E;
+    --ink-4: #ADADAA;
+    --border: #E2E2DC;
+    --surface: #FFFFFF;
+    --accent: #1A6CFF;
+    --accent-soft: #EBF1FF;
+    --accent-mid: #4D8FFF;
+    --green: #0A8754;
+    --green-bg: #E8F5EE;
+    --amber: #B8860B;
+    --amber-bg: #FDF6E3;
+    --red: #C4320A;
+    --red-bg: #FFF0EB;
+    --red-deep: #7C0000;
+    --red-deep-bg: #FFE4E4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); font-family:'DM Sans',sans-serif; -webkit-font-smoothing:antialiased; }
+  .page { max-width:900px; margin:0 auto; padding:44px 48px 96px; }
+
+  /* TOPBAR */
+  .topbar { display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:44px; }
+  .topbar-left { display:flex; align-items:center; gap:10px; }
+  .wordmark { font-weight:700; font-size:14px; color:var(--ink); letter-spacing:-0.02em; }
+  .wordmark span { color:var(--accent); }
+  .sep { width:1px; height:14px; background:var(--border); }
+  .topbar-right { font-size:12px; color:var(--ink-3); }
+
+  /* HERO */
+  .hero { text-align:center; margin-bottom:48px; }
+  .hero-eyebrow { font-size:11px; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+  .hero-brand { font-family:'Instrument Serif',serif; font-size:48px; font-weight:400; letter-spacing:-0.03em; line-height:1; margin-bottom:10px; }
+  .hero-sub { font-size:14px; color:var(--ink-3); max-width:460px; margin:0 auto; line-height:1.6; }
+
+  /* SCORE HERO */
+  .score-hero { display:flex; align-items:stretch; background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.03); }
+  .score-main { flex:1; padding:40px 44px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-right:1px solid var(--border); }
+  .score-label { font-size:11px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:14px; }
+  .score-ring { position:relative; width:150px; height:150px; margin-bottom:14px; }
+  .score-ring svg { transform:rotate(-90deg); }
+  .ring-track { fill:none; stroke:#EDEDEA; stroke-width:10; }
+  .ring-value { fill:none; stroke:url(#scoreGrad); stroke-width:10; stroke-linecap:round; }
+  .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring-number { font-family:'Instrument Serif',serif; font-size:44px; font-weight:400; color:var(--ink); line-height:1; letter-spacing:-0.03em; }
+  .ring-pct { font-size:16px; color:var(--ink-3); }
+  .ring-caption { font-size:12px; color:var(--ink-3); margin-top:2px; }
+  .score-context { font-size:13px; color:var(--ink-2); line-height:1.6; max-width:280px; }
+  .score-context strong { color:var(--ink); font-weight:600; }
+  .rank-side { width:260px; padding:40px 28px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:linear-gradient(180deg,#FAFCFF 0%,#F4F7FF 100%); }
+  .rank-label { font-size:11px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3); margin-bottom:10px; }
+  .rank-number { font-family:'Instrument Serif',serif; font-size:68px; font-weight:400; color:var(--accent); line-height:1; margin-bottom:4px; }
+  .rank-of { font-size:13px; color:var(--ink-3); margin-bottom:16px; }
+  .verdict-mid { display:inline-block; padding:5px 14px; border-radius:100px; font-size:12px; font-weight:600; background:var(--amber-bg); color:var(--amber); border:1px solid rgba(184,134,11,0.15); }
+
+  /* Competitor trail chips */
+  .trail-list { width:100%; margin-top:18px; border-top:1px solid var(--border); padding-top:16px; }
+  .trail-label { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-4); margin-bottom:10px; }
+  .trail-item { display:flex; align-items:center; justify-content:space-between; padding:6px 0; }
+  .trail-item + .trail-item { border-top:1px solid #EDEDEA; }
+  .trail-left { display:flex; align-items:center; gap:8px; }
+  .trail-dot { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:7px; font-weight:700; color:#fff; flex-shrink:0; }
+  .trail-name { font-size:12px; font-weight:500; color:var(--ink-2); }
+  .trail-score { font-size:12px; font-weight:700; color:var(--ink); font-family:'Instrument Serif',serif; }
+  .trail-gap { font-size:10px; font-weight:600; color:var(--red); margin-left:4px; }
+
+  /* INSIGHT */
+  .insight-strip { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 22px; margin-bottom:52px; display:flex; align-items:center; gap:12px; font-size:13px; color:var(--ink-2); line-height:1.55; }
+  .insight-strip strong { color:var(--ink); font-weight:600; }
+  .insight-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+  /* SECTION */
+  section { margin-bottom:52px; }
+  .sec-head { display:flex; align-items:baseline; gap:10px; margin-bottom:6px; }
+  .sec-num { font-family:'Instrument Serif',serif; font-size:24px; color:var(--ink-4); line-height:1; }
+  .sec-title { font-size:18px; font-weight:600; color:var(--ink); letter-spacing:-0.02em; }
+  .sec-desc { font-size:13px; color:var(--ink-3); margin-left:34px; margin-bottom:18px; }
+
+  /* LEADERBOARD */
+  .leaderboard { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+  .lb-header { display:grid; grid-template-columns:44px 1fr 200px 90px; padding:11px 22px; background:#F6F6F2; border-bottom:1px solid var(--border); }
+  .lb-th { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-3); }
+  .lb-row { display:grid; grid-template-columns:44px 1fr 200px 90px; padding:14px 22px; align-items:center; border-bottom:1px solid #F0F0EC; }
+  .lb-row:last-child { border-bottom:none; }
+  .lb-row:hover { background:#FAFAF8; }
+  .lb-row.is-you { background:var(--accent-soft); border-left:3px solid var(--accent); padding-left:19px; }
+  .lb-rank { font-family:'Instrument Serif',serif; font-size:18px; color:var(--ink-4); }
+  .lb-row.is-you .lb-rank { color:var(--accent); }
+  .lb-brand { font-size:13px; font-weight:500; color:var(--ink); }
+  .lb-row.is-you .lb-brand { font-weight:700; color:var(--accent); }
+  .lb-you-tag { display:inline-block; font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:var(--accent); color:#fff; padding:2px 6px; border-radius:3px; margin-left:6px; vertical-align:middle; }
+  .lb-bar-wrap { display:flex; align-items:center; gap:10px; }
+  .lb-bar-track { flex:1; height:5px; background:#EDEDEA; border-radius:99px; overflow:hidden; }
+  .lb-bar-fill { height:100%; border-radius:99px; background:#C8C8C2; }
+  .lb-row.is-you .lb-bar-fill { background:linear-gradient(90deg,var(--accent),var(--accent-mid)); }
+  .lb-score { font-size:13px; font-weight:600; color:var(--ink-2); text-align:right; }
+  .lb-row.is-you .lb-score { color:var(--accent); }
+
+  /* PROMPT TABLE */
+  .prompt-tbl { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+  .pt-header { display:grid; grid-template-columns:1fr 90px 80px 110px; padding:11px 22px; background:#F6F6F2; border-bottom:1px solid var(--border); }
+  .pt-th { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-3); }
+  .pt-row { display:grid; grid-template-columns:1fr 90px 80px 110px; padding:15px 22px; align-items:center; border-bottom:1px solid #F0F0EC; }
+  .pt-row:last-child { border-bottom:none; }
+  .pt-prompt { font-size:13px; font-weight:500; color:var(--ink); line-height:1.4; }
+  .pt-prompt span { display:block; font-size:11px; color:var(--ink-3); font-weight:400; margin-top:3px; }
+  .pt-vis { font-size:14px; font-weight:700; font-family:'Instrument Serif',serif; }
+  .pt-rank-val { font-size:14px; font-weight:700; font-family:'Instrument Serif',serif; color:var(--ink-2); }
+  .pt-rank-val.none { color:var(--ink-4); font-weight:400; }
+  .pt-status { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 10px; border-radius:100px; }
+  .st-crit { background:var(--red-deep-bg); color:var(--red-deep); }
+  .st-risk { background:var(--red-bg); color:var(--red); }
+  .status-dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+
+  /* TOPIC TABLE */
+  .topic-tbl { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+  .tt-header { display:grid; grid-template-columns:170px 140px 1fr 1fr 1fr; padding:11px 20px; background:#F6F6F2; border-bottom:1px solid var(--border); }
+  .tt-th { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-3); }
+  .tt-row { display:grid; grid-template-columns:170px 140px 1fr 1fr 1fr; padding:14px 20px; align-items:center; border-bottom:1px solid #F0F0EC; }
+  .tt-row:last-child { border-bottom:none; }
+  .tt-topic { font-size:13px; font-weight:600; color:var(--accent); line-height:1.3; }
+  .tt-topic span { display:block; font-size:10.5px; font-weight:400; color:var(--ink-4); margin-top:2px; letter-spacing:0.02em; }
+  .tt-bar-wrap { display:flex; align-items:center; gap:8px; }
+  .tt-bar-track { flex:1; height:5px; background:#EDEDEA; border-radius:99px; overflow:hidden; }
+  .tt-bar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent-mid)); }
+  .tt-score { font-size:13px; font-weight:700; color:var(--accent); min-width:24px; text-align:right; }
+  .comp-chip { display:flex; align-items:center; gap:6px; }
+  .comp-dot { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:#fff; flex-shrink:0; }
+  .comp-name { font-size:12px; color:var(--ink-2); }
+
+  /* SKU CARD */
+  .sku-identity { display:flex; align-items:center; gap:18px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+  .sku-img { width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid var(--border); flex-shrink:0; }
+  .sku-meta { flex:1; }
+  .sku-meta-label { font-size:10px; font-weight:700; color:var(--ink-4); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:4px; }
+  .sku-meta-title { font-size:14px; font-weight:700; color:var(--ink); line-height:1.4; margin-bottom:6px; }
+  .sku-meta-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .asin-tag { font-size:12px; font-weight:700; color:var(--accent); font-family:monospace; background:var(--accent-soft); padding:2px 8px; border-radius:4px; border:1px solid rgba(26,108,255,0.15); text-decoration:none; }
+  .sku-stats { font-size:11px; color:var(--ink-3); }
+
+  /* CVR */
+  .cvr-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+  .cvr-header { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--border); }
+  .cvr-col-label { padding:10px 18px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; display:flex; align-items:center; gap:7px; }
+  .cvr-col-label.current { color:var(--ink-3); background:#F6F6F2; border-right:1px solid var(--border); }
+  .cvr-col-label.rec { color:var(--accent); background:var(--accent-soft); }
+  .cvr-body { display:grid; grid-template-columns:1fr 1fr; }
+  .cvr-pane { padding:16px 18px; font-size:12.5px; line-height:1.75; }
+  .cvr-pane.current { color:var(--ink-3); background:#FAFAF8; border-right:1px solid var(--border); }
+  .cvr-pane.rec { color:var(--ink); }
+  .cvr-pane .add { color:var(--accent); font-weight:600; }
+  .cvr-reasons { border-top:1px solid var(--border); padding:12px 18px; background:#F6F6F2; display:flex; flex-wrap:wrap; gap:8px; }
+  .reason-chip { display:flex; align-items:flex-start; gap:6px; font-size:11px; color:var(--ink-2); line-height:1.5; flex:1; min-width:180px; }
+  .reason-chip strong { color:var(--ink); }
+  .dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; }
+  .dot-add { background:var(--green-bg); color:var(--green); }
+  .dot-keep { background:var(--accent-soft); color:var(--accent); }
+  .bullet-row { display:flex; gap:8px; margin-bottom:8px; align-items:flex-start; }
+  .bullet-row:last-child { margin-bottom:0; }
+  .b-num { font-size:10px; font-weight:700; color:var(--ink-4); width:16px; flex-shrink:0; margin-top:2px; }
+  .b-num.rec { color:var(--accent); }
+  .b-kicker { font-weight:700; color:var(--accent); }
+
+  /* LOCK */
+  .locked-wrap { position:relative; }
+  .locked-blur { filter:blur(6px); -webkit-filter:blur(6px); pointer-events:none; user-select:none; opacity:0.5; }
+  .lock-overlay { position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center,rgba(255,255,255,0.94) 0%,rgba(250,250,248,0.88) 100%); border-radius:12px; }
+  .lock-icon { width:48px; height:48px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:12px; box-shadow:0 4px 16px rgba(0,0,0,0.12); }
+  .lock-title { font-family:'Instrument Serif',serif; font-size:20px; font-weight:400; color:var(--ink); margin-bottom:6px; text-align:center; letter-spacing:-0.02em; }
+  .lock-sub { font-size:13px; color:var(--ink-3); text-align:center; max-width:360px; margin-bottom:16px; line-height:1.55; }
+  .lock-btn { display:inline-flex; align-items:center; gap:8px; padding:11px 26px; border-radius:8px; border:none; background:var(--ink); color:#fff; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; box-shadow:0 4px 16px rgba(0,0,0,0.15); transition:opacity 0.2s; }
+  .lock-btn:hover { opacity:0.85; }
+  .lock-fine { font-size:11px; color:var(--ink-4); margin-top:8px; }
+
+  /* 68% BANNER */
+  .sku-alert-card { position:relative; background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.03); }
+  .sku-alert-top { display:flex; align-items:center; gap:20px; padding:28px 28px 0; }
+  .sku-alert-ring { position:relative; width:100px; height:100px; flex-shrink:0; }
+  .sku-alert-ring svg { transform:rotate(-90deg); }
+  .ar-track { fill:none; stroke:#EDEDEA; stroke-width:9; }
+  .ar-fill { fill:none; stroke:var(--red); stroke-width:9; stroke-linecap:round; }
+  .ar-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ar-pct { font-family:'Instrument Serif',serif; font-size:30px; font-weight:400; color:var(--red); line-height:1; }
+  .ar-label { font-size:10px; color:var(--ink-3); margin-top:2px; }
+  .sku-alert-copy { flex:1; }
+  .sku-alert-title { font-family:'Instrument Serif',serif; font-size:22px; font-weight:400; color:var(--ink); letter-spacing:-0.02em; margin-bottom:6px; }
+  .sku-alert-desc { font-size:13px; color:var(--ink-3); line-height:1.55; }
+
+  .sku-ghost-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; padding:24px 28px; }
+  .sku-ghost-card { background:#F6F6F2; border-radius:8px; padding:16px; }
+  .sku-ghost-line { height:9px; border-radius:4px; background:#E2E2DC; margin-bottom:6px; }
+  .sku-ghost-line:last-child { margin-bottom:0; }
+  .sku-ghost-badge { display:inline-block; width:52px; height:20px; border-radius:4px; background:var(--red-deep-bg); margin-top:8px; }
+  .sku-alert-cta { padding:0 28px 28px; display:flex; align-items:center; gap:16px; }
+  .sku-alert-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 28px; border-radius:8px; border:none; background:var(--ink); color:#fff; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; box-shadow:0 4px 16px rgba(0,0,0,0.12); transition:opacity 0.2s; }
+  .sku-alert-btn:hover { opacity:0.85; }
+  .sku-alert-sub { font-size:12px; color:var(--ink-4); }
+
+  /* CTA FINAL */
+  .cta-final { background:var(--ink); border-radius:16px; padding:56px 48px; text-align:center; position:relative; overflow:hidden; margin-top:56px; }
+  .cta-final::before { content:''; position:absolute; top:-60px; right:-60px; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle,rgba(26,108,255,0.2) 0%,transparent 65%); pointer-events:none; }
+  .cta-final::after { content:''; position:absolute; bottom:-80px; left:-40px; width:220px; height:220px; border-radius:50%; background:radial-gradient(circle,rgba(77,143,255,0.12) 0%,transparent 65%); pointer-events:none; }
+  .cta-final-label { font-size:11px; font-weight:600; color:rgba(77,143,255,0.7); text-transform:uppercase; letter-spacing:0.15em; margin-bottom:12px; position:relative; z-index:1; }
+  .cta-final-h { font-family:'Instrument Serif',serif; font-size:32px; font-weight:400; letter-spacing:-0.02em; line-height:1.2; color:#fff; margin-bottom:14px; position:relative; z-index:1; }
+  .cta-final-body { font-size:14px; color:rgba(255,255,255,0.5); max-width:440px; margin:0 auto 28px; line-height:1.7; position:relative; z-index:1; }
+  .cta-final-btn { display:inline-flex; align-items:center; gap:8px; padding:14px 30px; border-radius:8px; border:none; background:#fff; color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; position:relative; z-index:1; box-shadow:0 6px 24px rgba(0,0,0,0.2); transition:transform 0.15s,box-shadow 0.15s; }
+  .cta-final-btn:hover { transform:translateY(-1px); box-shadow:0 10px 32px rgba(0,0,0,0.3); }
+  .cta-final-sub { margin-top:12px; font-size:12px; color:rgba(255,255,255,0.3); position:relative; z-index:1; }
+
+  .footer { text-align:center; margin-top:40px; font-size:11px; color:var(--ink-4); line-height:1.7; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .score-hero, section, .sku-identity, .cvr-card, .sku-alert-card, .cta-final { animation:fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1A6CFF"/><stop offset="100%" stop-color="#6D9FFF"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="wordmark">Commerce<span>IQ</span></div>
+      <div class="sep"></div>
+      <div style="font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:0.06em;text-transform:uppercase;">Rufus AI Visibility Report</div>
+    </div>
+    <div class="topbar-right">March 2026 · Confidential</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Amazon Rufus · Men's Running Shoes</div>
+    <h1 class="hero-brand">ASICS</h1>
+    <p class="hero-sub">How often Rufus recommends your brand when shoppers ask for running shoes — and where you rank against competitors.</p>
+  </div>
+
+  <!-- SCORE HERO -->
+  <div class="score-hero">
+    <div class="score-main">
+      <div class="score-label">AI Visibility Score</div>
+      <div class="score-ring">
+        <svg width="150" height="150" viewBox="0 0 160 160">
+          <circle class="ring-track" cx="80" cy="80" r="68"/>
+          <circle class="ring-value" cx="80" cy="80" r="68" style="stroke-dasharray:162 427;"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-number">38<span class="ring-pct">%</span></div>
+          <div class="ring-caption">visibility</div>
+        </div>
+      </div>
+      <p class="score-context">ASICS appears in <strong>38% of relevant Rufus prompts</strong> in Men's Running Shoes — trailing 3 competitors for shopper attention.</p>
+    </div>
+    <div class="rank-side">
+      <div class="rank-label">Category Rank</div>
+      <div class="rank-number">#4</div>
+      <div class="rank-of">of 10 brands tracked</div>
+      <span class="verdict-mid">Room to Climb</span>
+
+      <div class="trail-list">
+        <div class="trail-label">Brands Ahead of You</div>
+        <div class="trail-item">
+          <div class="trail-left">
+            <div class="trail-dot" style="background:#1F1F1F">NB</div>
+            <span class="trail-name">New Balance</span>
+          </div>
+          <span class="trail-score">70%<span class="trail-gap">+32</span></span>
+        </div>
+        <div class="trail-item">
+          <div class="trail-left">
+            <div class="trail-dot" style="background:#003087">BRK</div>
+            <span class="trail-name">Brooks</span>
+          </div>
+          <span class="trail-score">50%<span class="trail-gap">+12</span></span>
+        </div>
+        <div class="trail-item">
+          <div class="trail-left">
+            <div class="trail-dot" style="background:#111">NIK</div>
+            <span class="trail-name">Nike</span>
+          </div>
+          <span class="trail-score">40%<span class="trail-gap">+2</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-strip">
+    <span class="insight-dot"></span>
+    <span>ASICS is <strong>invisible in 5 of 10 top prompts</strong> (0% visibility) — including marathon training, cushioned trainers, and budget intent. Nike is just 2 points ahead — closing these gaps could move ASICS from #4 to #1.</span>
+  </div>
+
+  <!-- 01: LEADERBOARD -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Category Leaderboard</h2></div>
+    <p class="sec-desc">AI Visibility scores for the top 10 brands in Men's Running Shoes on Rufus.</p>
+    <div class="leaderboard">
+      <div class="lb-header">
+        <span class="lb-th">#</span><span class="lb-th">Brand</span><span class="lb-th">AI Visibility</span><span class="lb-th" style="text-align:right">Score</span>
+      </div>
+      <div class="lb-row"><span class="lb-rank">1</span><span class="lb-brand">New Balance</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:100%"></div></div></div><span class="lb-score">70.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">2</span><span class="lb-brand">Brooks</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:71%"></div></div></div><span class="lb-score">50.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">3</span><span class="lb-brand">Nike</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:57%"></div></div></div><span class="lb-score">40.0%</span></div>
+      <div class="lb-row is-you"><span class="lb-rank">4</span><span class="lb-brand">ASICS <span class="lb-you-tag">You</span></span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:54%"></div></div></div><span class="lb-score">38.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">5</span><span class="lb-brand">HOKA</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:43%"></div></div></div><span class="lb-score">30.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">6</span><span class="lb-brand">Saucony</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:43%"></div></div></div><span class="lb-score">30.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">7</span><span class="lb-brand">K-Swiss</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:29%"></div></div></div><span class="lb-score">20.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">8</span><span class="lb-brand">Skechers</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:14%"></div></div></div><span class="lb-score">10.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">9</span><span class="lb-brand">Stride Rite</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:14%"></div></div></div><span class="lb-score">10.0%</span></div>
+      <div class="lb-row"><span class="lb-rank">10</span><span class="lb-brand">Under Armour</span><div class="lb-bar-wrap"><div class="lb-bar-track"><div class="lb-bar-fill" style="width:14%"></div></div></div><span class="lb-score">10.0%</span></div>
+    </div>
+  </section>
+
+  <!-- 02: PROMPT PERFORMANCE -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Prompt-Level Performance</h2></div>
+    <p class="sec-desc">ASICS visibility and average rank position on the highest-traffic Rufus prompts.</p>
+    <div class="prompt-tbl">
+      <div class="pt-header">
+        <span class="pt-th">Shopper Prompt</span>
+        <span class="pt-th">Visibility</span>
+        <span class="pt-th">Avg Rank</span>
+        <span class="pt-th">Status</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"best cushioned daily trainer for marathon"<span>Cushioned daily trainer intent</span></div>
+        <span class="pt-vis" style="color:var(--red-deep)">0%</span>
+        <span class="pt-rank-val none">—</span>
+        <span class="pt-status st-crit"><span class="status-dot"></span> Critical</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"neutral daily trainer, normal arches"<span>Neutral pronation · arch type</span></div>
+        <span class="pt-vis" style="color:var(--red-deep)">0%</span>
+        <span class="pt-rank-val none">—</span>
+        <span class="pt-status st-crit"><span class="status-dot"></span> Critical</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"waterproof running shoes year-round"<span>Waterproof · all-conditions</span></div>
+        <span class="pt-vis" style="color:var(--red-deep)">0%</span>
+        <span class="pt-rank-val none">—</span>
+        <span class="pt-status st-crit"><span class="status-dot"></span> Critical</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"solid running shoes under $100"<span>Value &amp; budget intent</span></div>
+        <span class="pt-vis" style="color:var(--red-deep)">0%</span>
+        <span class="pt-rank-val none">—</span>
+        <span class="pt-status st-crit"><span class="status-dot"></span> Critical</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"training for first marathon, what shoes"<span>First-time marathon runner</span></div>
+        <span class="pt-vis" style="color:var(--red-deep)">0%</span>
+        <span class="pt-rank-val none">—</span>
+        <span class="pt-status st-crit"><span class="status-dot"></span> Critical</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"crosstraining shoes for women"<span>Cross-training &amp; gym intent</span></div>
+        <span class="pt-vis" style="color:var(--ink)">25.3%</span>
+        <span class="pt-rank-val">#3.2</span>
+        <span class="pt-status st-risk"><span class="status-dot"></span> At Risk</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"half marathon women's road running shoes"<span>Women's road running</span></div>
+        <span class="pt-vis" style="color:var(--ink)">25.0%</span>
+        <span class="pt-rank-val">#3.5</span>
+        <span class="pt-status st-risk"><span class="status-dot"></span> At Risk</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"gym shoes for treadmill and lifting"<span>Dual-use gym intent</span></div>
+        <span class="pt-vis" style="color:var(--ink)">14.2%</span>
+        <span class="pt-rank-val">#4.1</span>
+        <span class="pt-status st-risk"><span class="status-dot"></span> At Risk</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"durable men's trainer, 50 miles/week"<span>High-mileage training</span></div>
+        <span class="pt-vis" style="color:var(--ink)">14.3%</span>
+        <span class="pt-rank-val">#4.8</span>
+        <span class="pt-status st-risk"><span class="status-dot"></span> At Risk</span>
+      </div>
+      <div class="pt-row">
+        <div class="pt-prompt">"best running shoes for first marathon"<span>First marathon · general</span></div>
+        <span class="pt-vis" style="color:var(--ink)">12.5%</span>
+        <span class="pt-rank-val">#5.2</span>
+        <span class="pt-status st-risk"><span class="status-dot"></span> At Risk</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03: TOPIC COMPETITION -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Topic-Level Competition</h2></div>
+    <p class="sec-desc">ASICS visibility score per shopper topic vs. the top 3 brands winning each topic on Rufus.</p>
+    <div class="topic-tbl">
+      <div class="tt-header">
+        <span class="tt-th">Topic</span>
+        <span class="tt-th">ASICS Score</span>
+        <span class="tt-th">#1 Winner</span>
+        <span class="tt-th">#2 Winner</span>
+        <span class="tt-th">#3 Winner</span>
+      </div>
+      <div class="tt-row">
+        <div class="tt-topic">Women's Road Running<span>Half marathon, road training</span></div>
+        <div class="tt-bar-wrap"><div class="tt-bar-track"><div class="tt-bar-fill" style="width:68%"></div></div><span class="tt-score">68</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#003087">BRK</div><span class="comp-name">Brooks</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#F87213">HOK</div><span class="comp-name">HOKA</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#1F1F1F">NB</div><span class="comp-name">New Balance</span></div>
+      </div>
+      <div class="tt-row">
+        <div class="tt-topic">Cross-Training &amp; Gym<span>Treadmill, lifting, dual-use</span></div>
+        <div class="tt-bar-wrap"><div class="tt-bar-track"><div class="tt-bar-fill" style="width:44%"></div></div><span class="tt-score">44</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#111">NIK</div><span class="comp-name">Nike</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#CC0000">RBK</div><span class="comp-name">Reebok</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#1F1F1F">UA</div><span class="comp-name">Under Armour</span></div>
+      </div>
+      <div class="tt-row">
+        <div class="tt-topic">Marathon Training<span>First marathon, daily mileage</span></div>
+        <div class="tt-bar-wrap"><div class="tt-bar-track"><div class="tt-bar-fill" style="width:36%"></div></div><span class="tt-score">36</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#F87213">HOK</div><span class="comp-name">HOKA</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#003087">BRK</div><span class="comp-name">Brooks</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#1F1F1F">NB</div><span class="comp-name">New Balance</span></div>
+      </div>
+      <div class="tt-row">
+        <div class="tt-topic">Cushioned Daily Trainer<span>Soft landings, energy return</span></div>
+        <div class="tt-bar-wrap"><div class="tt-bar-track"><div class="tt-bar-fill" style="width:28%"></div></div><span class="tt-score">28</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#003087">BRK</div><span class="comp-name">Brooks</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#F87213">HOK</div><span class="comp-name">HOKA</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#2E8B57">SAU</div><span class="comp-name">Saucony</span></div>
+      </div>
+      <div class="tt-row">
+        <div class="tt-topic">Neutral / Stability<span>Arch type, pronation control</span></div>
+        <div class="tt-bar-wrap"><div class="tt-bar-track"><div class="tt-bar-fill" style="width:20%"></div></div><span class="tt-score">20</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#003087">BRK</div><span class="comp-name">Brooks</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#1F1F1F">NB</div><span class="comp-name">New Balance</span></div>
+        <div class="comp-chip"><div class="comp-dot" style="background:#2E8B57">SAU</div><span class="comp-name">Saucony</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04: SKU FIX — partial reveal -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">SKU Fix: NOVABLAST 5 PDP Optimization</h2></div>
+    <p class="sec-desc">Rufus-optimized content for your top SKU — title and sample bullets shown below.</p>
+
+    <div class="sku-identity">
+      <img class="sku-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='%23E8E8E4'%3E%3Crect width='80' height='80' rx='8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='10' fill='%23AAA'%3EASICS%3C/text%3E%3C/svg%3E" alt="ASICS NOVABLAST 5"/>
+      <div class="sku-meta">
+        <div class="sku-meta-label">Product Being Optimized</div>
+        <div class="sku-meta-title">ASICS Men's NOVABLAST 5 Running Shoes</div>
+        <div class="sku-meta-row">
+          <a class="asin-tag" href="https://www.amazon.com/dp/B0D3JCXW8X" target="_blank">B0D3JCXW8X ↗</a>
+          <span class="sku-stats">★★★★½ 4.6 · 1,498 reviews · Amazon's Choice</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TITLE — visible -->
+    <div class="cvr-card">
+      <div class="cvr-header">
+        <div class="cvr-col-label current">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Current Title
+        </div>
+        <div class="cvr-col-label rec">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Recommended Title
+        </div>
+      </div>
+      <div class="cvr-body">
+        <div class="cvr-pane current">ASICS Men's Novablast 5 Running Shoes</div>
+        <div class="cvr-pane rec">ASICS Men's <span class="add">NOVABLAST 5</span> Running Shoes<span class="add">, Lightweight Cushion &amp; Bounce, Inspired Ekiden Colorway, Gift for Runners</span></div>
+      </div>
+      <div class="cvr-reasons">
+        <div class="reason-chip"><div class="dot dot-keep">↩</div><div><strong>Brand + model retained</strong> — exact-match anchor for Rufus retrieval</div></div>
+        <div class="reason-chip"><div class="dot dot-add">+</div><div><strong>Cushion &amp; Bounce</strong> — maps to top-2 shopper intent signals Rufus matches</div></div>
+        <div class="reason-chip"><div class="dot dot-add">+</div><div><strong>Gift for Runners</strong> — gifting-intent cluster no competitor currently owns</div></div>
+      </div>
+    </div>
+
+    <!-- BULLETS — 2 visible, rest locked -->
+    <div class="cvr-card">
+      <div class="cvr-header">
+        <div class="cvr-col-label current">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Current Bullets
+        </div>
+        <div class="cvr-col-label rec">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Recommended Bullets
+        </div>
+      </div>
+      <div class="cvr-body">
+        <div class="cvr-pane current">
+          <div class="bullet-row"><div class="b-num">1</div><div>Breathable engineered jacquard mesh upper</div></div>
+          <div class="bullet-row"><div class="b-num">2</div><div>FF BLAST MAX cushioning: Helps provide a lightweight and energetic ride</div></div>
+          <div style="border-top:1px dashed var(--border); margin-top:12px; padding-top:12px;">
+            <div class="bullet-row"><div class="b-num">3</div><div style="color:var(--ink-4)">Tongue wing construction…</div></div>
+            <div class="bullet-row"><div class="b-num">4</div><div style="color:var(--ink-4)">Trampoline-inspired outsole…</div></div>
+            <div class="bullet-row"><div class="b-num">5</div><div style="color:var(--ink-4)">Reflective details…</div></div>
+          </div>
+        </div>
+        <div class="cvr-pane rec">
+          <div class="bullet-row"><div class="b-num rec">1</div><div><span class="b-kicker">CLOUD-LIKE CUSHIONING:</span> FF BLAST MAX midsole delivers a lightweight, energetic ride with <span class="add">exceptional softness — confirmed by runner-validated comfort and shock absorption.</span></div></div>
+          <div class="bullet-row"><div class="b-num rec">2</div><div><span class="b-kicker">RESPONSIVE BOUNCE:</span> Trampoline-inspired outsole geometry provides more bounce back <span class="add">and energy return on toe-off, supporting a lively feel for runs of any pace.</span></div></div>
+          <!-- locked bullets -->
+          <div style="border-top:1px dashed var(--border); margin-top:12px; padding-top:12px; position:relative;">
+            <div style="filter:blur(5px); opacity:0.4; pointer-events:none; user-select:none;">
+              <div class="bullet-row"><div class="b-num rec">3</div><div><span class="b-kicker">BREATHABLE COMFORT:</span> Engineered jacquard mesh upper enhances airflow for a cooler foot environment during long runs.</div></div>
+              <div class="bullet-row"><div class="b-num rec">4</div><div><span class="b-kicker">ENHANCED FIT:</span> Tongue wing construction with added stretch offers improved lockdown and minimizes shifting.</div></div>
+              <div class="bullet-row"><div class="b-num rec">5</div><div><span class="b-kicker">PERFECT FOR GIFTING:</span> A thoughtful choice for runners — fitting for birthdays, holidays, or milestone moments.</div></div>
+            </div>
+            <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.8); border-radius:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <span style="font-size:12px; font-weight:600; color:var(--ink);">3 more bullet fixes + full description → Unlock in Strategy Session</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cvr-reasons">
+        <div class="reason-chip"><div class="dot dot-add">+</div><div><strong>ALLCAPS intent anchors</strong> — scannable phrases that map directly to Rufus shopper prompts</div></div>
+        <div class="reason-chip"><div class="dot dot-add">+</div><div><strong>Energy return on toe-off</strong> — biomechanical phrase Brooks &amp; HOKA PDPs already use</div></div>
+        <div class="reason-chip"><div class="dot dot-keep">↩</div><div><strong>Runner-validated</strong> — social proof language Rufus weighs when constructing citations</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05: 68% SKUS NEED OPTIMIZATION -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Catalog-Wide Rufus Readiness</h2></div>
+    <p class="sec-desc">We scanned your full ASICS running catalog against Rufus optimization signals.</p>
+
+    <div class="sku-alert-card">
+      <div class="sku-alert-top">
+        <div class="sku-alert-ring">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle class="ar-track" cx="50" cy="50" r="42"/>
+            <!-- 68% of 264 circumference ≈ 179 -->
+            <circle class="ar-fill" cx="50" cy="50" r="42" style="stroke-dasharray:179 264; transform:rotate(-90deg); transform-origin:center;"/>
+          </svg>
+          <div class="ar-center">
+            <div class="ar-pct">68%</div>
+            <div class="ar-label">of SKUs</div>
+          </div>
+        </div>
+        <div class="sku-alert-copy">
+          <div class="sku-alert-title">68% of your SKUs need Rufus optimization</div>
+          <div class="sku-alert-desc">Our scan identified critical visibility gaps across titles, bullets, and descriptions in the majority of your running catalog — including GEL-KAYANO 31, GEL-NIMBUS 26, GT-2000 13, and 14 additional ASINs with missing intent signals that Rufus uses to surface recommendations.</div>
+        </div>
+      </div>
+
+      <div class="sku-ghost-grid">
+        <div class="sku-ghost-card">
+          <div class="sku-ghost-line" style="width:90%"></div>
+          <div class="sku-ghost-line" style="width:55%"></div>
+          <div class="sku-ghost-badge"></div>
+        </div>
+        <div class="sku-ghost-card">
+          <div class="sku-ghost-line" style="width:80%"></div>
+          <div class="sku-ghost-line" style="width:60%"></div>
+          <div class="sku-ghost-badge"></div>
+        </div>
+        <div class="sku-ghost-card">
+          <div class="sku-ghost-line" style="width:85%"></div>
+          <div class="sku-ghost-line" style="width:48%"></div>
+          <div class="sku-ghost-badge"></div>
+        </div>
+      </div>
+
+      <div class="sku-alert-cta">
+        <a class="sku-alert-btn" href="#">
+          See All SKU Fixes
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <span class="sku-alert-sub">Full catalog audit with prioritized action plan</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <div class="cta-final">
+    <div class="cta-final-label">What Comes Next</div>
+    <div class="cta-final-h">Your competitors are already<br>optimizing for Rufus.</div>
+    <div class="cta-final-body">
+      This report covers 10 prompts and 1 SKU. A full engagement covers your entire catalog, every competitor prompt, and a prioritized action plan your team can execute this quarter.
+    </div>
+    <a class="cta-final-btn" href="#">
+      Book a Strategy Session with a Rufus Expert
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <div class="cta-final-sub">30 minutes · Your real catalog data, live on the call</div>
+  </div>
+
+  <div class="footer">© 2026 CommerceIQ · AI Visibility Intelligence · Confidential<br>Data refreshed weekly · Full methodology available on request</div>
+
+</div>
+</body>
+</html>

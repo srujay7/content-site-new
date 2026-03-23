@@ -7,14 +7,15 @@
 - Modify existing code before introducing new abstractions.
 
 ## Project Context Files
-- `plan.md` – roadmap and milestones.
-- `session.md` – latest session handoff and working state.
-- `learning.md` – concise explanations of important coding concepts, architectural decisions, and lessons learned for the user.
+- `content/plan.md` – roadmap and milestones.
+- `session.md` – latest session handoff and working state (root).
+- `content/learning.md` – concise explanations of important coding concepts, architectural decisions, and lessons learned for the user.
+- `content/` – design specs, content docs, and reference materials.
 
 ## Session Start
 When I say "start session":
 1. Read `session.md` if it exists.
-2. Read `plan.md` if it exists.
+2. Read `content/plan.md` if it exists.
 4. Summarize:
    - current state
    - what was completed
@@ -39,7 +40,7 @@ When I say "plan mode":
 - Do not write code.
 - Propose a clear implementation plan.
 - Explain the approach in plain English.
-- Suggest updates to `plan.md` if needed.
+- Suggest updates to `content/plan.md` if needed.
 
 ## Implement Mode
 When I say "implement":
@@ -50,7 +51,7 @@ When I say "implement":
   - why it changed
   - what concept I should learn from it
 - Keep explanations concise and beginner-friendly.
-- If a concept is important or likely to recur, update `learning.md` with a short note.
+- If a concept is important or likely to recur, update `content/learning.md` with a short note.
 
 ## Review Mode
 When I say "review":
@@ -76,13 +77,13 @@ When writing or changing code:
 
 When a meaningful feature, fix, or refactor is completed:
 - Summarize the 1 to 3 most important things I should learn from it.
-- If useful, update `learning.md`.
+- If useful, update `content/learning.md`.
 
 ## Updating learning.md
-`learning.md` should stay concise and useful.
+`content/learning.md` should stay concise and useful.
 Do not turn it into a transcript or long tutorial.
 
-When updating `learning.md`, include only:
+When updating `content/learning.md`, include only:
 - important concepts used in the project
 - key architectural decisions
 - recurring coding patterns
@@ -96,6 +97,6 @@ Use short sections with:
 
 ## Context Management
 - Keep `session.md` concise.
-- Keep `plan.md` high level.
-- Keep `learning.md` curated and compact.
+- Keep `content/plan.md` high level.
+- Keep `content/learning.md` curated and compact.
 - Avoid storing logs, long transcripts, or repetitive explanations in markdown files.
